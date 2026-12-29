@@ -89,6 +89,22 @@ func TestEPSVStillUsesControlHost(t *testing.T) {
 	}
 }
 
+func TestTrustPASVHostUsesServerHost(t *testing.T) {
+	cfg := pasvStubConfig("203.0.113.1", 2580)
+	cfg.TrustPASVHost = true
+	pconn := pasvTestConn(cfg, "127.0.0.1")
+
+	host, err := pconn.requestPassive()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := net.JoinHostPort("203.0.113.1", "2580")
+	if host != want {
+		t.Errorf("requestPassive returned %q, want server-supplied host %q when TrustPASVHost is set", host, want)
+	}
+}
+
 func TestPASVDataConnectionDialsControlHost(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

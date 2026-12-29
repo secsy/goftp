@@ -149,6 +149,17 @@ type Config struct {
 	// hung connections.
 	DisableEPSV bool
 
+	// TrustPASVHost makes passive data connections dial the host named in the
+	// server's PASV reply instead of the control connection's remote host.
+	// By default the PASV host is ignored and only the advertised port is used,
+	// as EPSV already does. A server chooses the PASV host, so dialing it lets a
+	// malicious or compromised server direct the client to any host and port
+	// (SSRF / FTP bounce). Ignoring it also lets servers behind NAT work when
+	// they advertise an unreachable private address. Set this only for servers
+	// whose data connections really are on a different host from the control
+	// connection.
+	TrustPASVHost bool
+
 	// For testing convenience.
 	stubResponses map[string]stubResponse
 }
